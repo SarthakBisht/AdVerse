@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(update-config)",
+      "Skill(update-config:*)",
+      "PowerShell($j = '{\"message\":\"Claude needs your permission to run a command\"}'; $o = $j | ConvertFrom-Json; $msg = if \\($o.message\\) { $o.message } else { 'Claude needs your attention' }; Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; $n = New-Object System.Windows.Forms.NotifyIcon; $n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; [System.Media.SystemSounds]::Asterisk.Play\\(\\); $n.ShowBalloonTip\\(5000, 'Claude Code', $msg, 'Info'\\); Start-Sleep -Seconds 6; $n.Dispose\\(\\); Write-Output \"OK\")",
+      "Bash(gh --version)",
+      "Bash(gh auth *)",
+      "Bash(git --version)",
+      "Bash(command -v gh)",
+      "PowerShell($paths = @\\(\"$env:ProgramFiles\\\\GitHub CLI\\\\gh.exe\", \"$env:LOCALAPPDATA\\\\Programs\\\\GitHub CLI\\\\gh.exe\", \"$env:LOCALAPPDATA\\\\Microsoft\\\\WinGet\\\\Links\\\\gh.exe\"\\); $found = $paths | Where-Object { Test-Path $_ }; if \\($found\\) { $found; & $found[0] --version } else { \"gh.exe not found in common install locations\" })",
+      "PowerShell($gh = \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\"; & $gh --version; \"---\"; & $gh auth status)",
+      "Bash(ls -t ~/.claude/projects/*/*.jsonl 2>/dev/null | head -50)",
+      "Read(//c/Users/SARTHAK/.claude/projects/**)",
+      "Bash(command -v jq python python3 node)",
+      "Bash([ -f \"$f\" ])",
+      "Bash(f=\"$HOME/.claude/settings.json\"; if [ -f \"$f\" ]; then echo \"EXISTS:\"; cat \"$f\"; else echo \"NOT FOUND\"; fi)",
+      "Read(//c/Users/SARTHAK/.claude/**)",
+      "Bash(rm \"c:/projects/MVPs/AdVerse/.claude/settings.json\" && echo \"removed redundant project settings.json\")",
+      "Bash(pnpm -v)",
+      "Read(//c/projects/MVPs/3DNews/**)",
+      "PowerShell($g = Get-Command gh -ErrorAction SilentlyContinue; if \\($g\\) { $g.Source; gh --version | Select-Object -First 1; gh auth status 2>&1 | Select-Object -First 3 } else { \"gh NOT found on PATH\" })",
+      "PowerShell(pnpm install 2>&1)",
+      "PowerShell(pnpm typecheck 2>&1)",
+      "PowerShell(pnpm build 2>&1)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Initial commit: AdVerse MVP — neon cyberpunk ad-world *)"
+    ],
+    "additionalDirectories": [
+      "c:\\projects\\MVPs\\AdVerse\\.claude"
+    ]
+  }
+}
