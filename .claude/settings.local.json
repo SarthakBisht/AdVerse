@@ -25,7 +25,9 @@
       "PowerShell(pnpm build 2>&1)",
       "Bash(git init *)",
       "Bash(git add *)",
-      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Initial commit: AdVerse MVP — neon cyberpunk ad-world *)"
+      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Initial commit: AdVerse MVP — neon cyberpunk ad-world *)",
+      "Bash(git rm *)",
+      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Stop tracking tsc -b build artifacts; ignore them *)"
     ],
     "additionalDirectories": [
       "c:\\projects\\MVPs\\AdVerse\\.claude"

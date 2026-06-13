@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/data/ads.ts","./src/data/world.ts","./src/hooks/usekeyboard.ts","./src/state/store.ts","./src/ui/hud.tsx","./src/ui/rentmodal.tsx","./src/world/billboard.tsx","./src/world/drops.tsx","./src/world/npc.tsx","./src/world/player.tsx","./src/world/plaza.tsx","./src/world/world.tsx"],"version":"5.9.3"}
