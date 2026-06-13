@@ -5,6 +5,8 @@ export type Keys = {
   back: boolean;
   left: boolean;
   right: boolean;
+  up: boolean;
+  down: boolean;
 };
 
 const MAP: Record<string, keyof Keys> = {
@@ -16,6 +18,9 @@ const MAP: Record<string, keyof Keys> = {
   ArrowLeft: 'left',
   KeyD: 'right',
   ArrowRight: 'right',
+  Space: 'up',
+  ShiftLeft: 'down',
+  KeyQ: 'down',
 };
 
 /**
@@ -23,7 +28,14 @@ const MAP: Record<string, keyof Keys> = {
  * world movement while the chat input is focused.
  */
 export function useKeyboard(enabled: { current: boolean }) {
-  const keys = useRef<Keys>({ forward: false, back: false, left: false, right: false });
+  const keys = useRef<Keys>({
+    forward: false,
+    back: false,
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+  });
 
   useEffect(() => {
     const set = (code: string, down: boolean) => {
@@ -32,6 +44,7 @@ export function useKeyboard(enabled: { current: boolean }) {
     };
     const onDown = (e: KeyboardEvent) => {
       if (!enabled.current) return;
+      if (e.code === 'Space') e.preventDefault(); // don't scroll the page
       set(e.code, true);
     };
     const onUp = (e: KeyboardEvent) => set(e.code, false);

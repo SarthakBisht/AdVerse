@@ -4,15 +4,21 @@ Inherits `../CLAUDE.md` (MVPs workspace rules: structure, Windows/PowerShell,
 pnpm/uv, guardrails). This file adds **only** project-specific guidance.
 
 ## What this is
-A neon cyberpunk virtual world where **the spectacle is the advertising**. Users
-spawn as avatars in a Times-Square-style plaza, walk around, chat, and the
-environment is plastered with living billboards. The pitch: *come for the people,
-stay for the spectacle, return for the drops* — ads pay for a free world. MVP is
-single-player + scripted NPC crowd; real multiplayer is the next milestone.
+A neon cyberpunk virtual world where **the spectacle is the advertising**. You're
+a **flying robot** in a floating skyscraper city on an alien world (nebula sky,
+reflective streets), surrounded by living billboards and a crowd of other flying
+robots. The pitch: *come for the people, stay for the spectacle, return for the
+drops* — ads pay for a free world. MVP is single-player + scripted flying-robot
+crowd; real multiplayer is the next milestone.
 
 ## Stack
 - **Language / framework:** TypeScript + React 18 + Vite (client-only SPA)
-- **3D:** React Three Fiber + drei + Three.js, bloom via `@react-three/postprocessing`
+- **3D:** React Three Fiber + drei + Three.js; drei `MeshReflectorMaterial` (wet
+  street), `Stars` + `Sparkles` (sky/embers); bloom + vignette via
+  `@react-three/postprocessing`
+- **Characters:** CC0 **RobotExpressive** glTF in `public/models/`, cloned per
+  instance with `SkeletonUtils` (`clone` named export), animated via drei
+  `useAnimations`
 - **State:** Zustand
 - **Styling / UI:** Tailwind (HUD/chat/modal overlay over the canvas)
 - **Package manager:** pnpm
@@ -38,20 +44,23 @@ and the rent modal. A single Zustand store is the source of truth; `playerPos` i
 a mutable `Vector3` updated every frame (read in `useFrame`, never via `set`, to
 avoid re-renders).
 ```
+public/models/RobotExpressive.glb   # CC0 animated robot (avatar + NPCs)
 src/
   App.tsx                 # composes World + HUD + RentModal, restores rented ad
-  state/store.ts          # Zustand: player pos, chat, drops, claimed, rented ad
+  state/store.ts          # Zustand: player pos (x/y/z), chat, drops, rented ad
   data/
     ads.ts                # mock ad creatives + canvas-texture generators
-    world.ts              # plaza bounds, billboard layout, coupon list
-  hooks/useKeyboard.ts    # WASD/arrow tracking (ref, gated by chat focus)
+    world.ts              # flight bounds, billboard + tower layout, coupons
+  hooks/useKeyboard.ts    # WASD + Space/Shift fly keys (ref, gated by chat focus)
   world/
     World.tsx             # Canvas: lights, fog, bloom, assembles the scene
-    Plaza.tsx             # floor, neon grid, procedural skyline
-    Billboard.tsx         # cycling-ad / rentable surface, drop highlight
-    Player.tsx            # avatar, movement, follow camera, emote bubble
-    NPC.tsx               # wandering NPCs with chat bubbles -> global feed
-    Drops.tsx             # charges a billboard, proximity + E-to-claim
+    SpaceSky.tsx          # nebula sprites + Stars + Sparkles
+    FloatingCity.tsx      # reflective island platform + windowed skyscrapers
+    RobotModel.tsx        # reusable cloned+animated robot (action + emote)
+    Billboard.tsx         # floating cycling-ad / rentable surface, drop highlight
+    Player.tsx            # flying robot, 6-DOF movement, chase camera, emotes
+    NPC.tsx               # wandering flying-robot crowd -> chat bubbles + feed
+    Drops.tsx             # charges a billboard, 3D proximity + E-to-claim
   ui/
     HUD.tsx               # brand, chat, emotes, rent button, toast
     RentModal.tsx         # image upload -> localStorage -> live billboard
@@ -63,11 +72,17 @@ src/
 - Per-frame logic reads non-reactive state via `useWorld.getState()`; only UI
   subscribes with selectors. Don't put fast-changing values in reactive state.
 - Emissive "neon" materials that should bloom use `toneMapped={false}`.
+- Every robot is an independent `SkeletonUtils.clone` with **cloned materials**
+  (`RobotModel.tsx`) so per-instance tints/animations don't bleed. Keep the robot
+  count low (~6) — skinned meshes + bloom + reflections are the perf budget.
+- Valid RobotExpressive clips: `Idle Walking Running Dance Jump Wave ThumbsUp Yes
+  No Punch Sitting Standing Death`. Emote buttons map emoji → clip in `Player.tsx`.
 
 ## Scope
-- **In:** one shared plaza; avatar + WASD movement + follow camera; ~6 animated
-  billboards cycling mock ads; NPC crowd with chat bubbles; player text chat +
-  emotes; periodic claimable drops (proximity + E); rent-a-billboard local upload.
+- **In:** floating alien city (nebula sky, reflective island, windowed towers);
+  flying-robot avatar (6-DOF) + chase camera; ~6 floating billboards cycling mock
+  ads; flying-robot NPC crowd with chat bubbles + emotes; player text chat +
+  animated emotes; periodic claimable drops (3D proximity + E); rent-a-billboard.
 - **Out (don't build yet):** real multiplayer netcode, accounts/server
   persistence, real ad-network integration, multiple zones, voice, mobile.
 - **Done when:** load the page → walk a neon plaza → see ads cycling + NPCs
@@ -80,6 +95,8 @@ src/
 - [x] NPC crowd + chat bubbles + player chat/emotes
 - [x] Drops: charge → proximity → E-to-claim → toast/HUD
 - [x] Rent-a-billboard upload + localStorage persistence
+- [x] **Visual overhaul:** flying-robot glTF avatar + NPCs, floating alien city,
+      nebula sky, reflective streets, windowed towers, stronger bloom
 - [ ] **Next:** real multiplayer (socket.io/Colyseus server, separate folder)
 - [ ] Compliant real monetization (2D billboard-detail ad overlay)
 

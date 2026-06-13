@@ -49,8 +49,9 @@ export function Drops() {
     const p = useWorld.getState().playerPos;
     if (spec) {
       const dx = p.x - spec.position[0];
+      const dy = p.y - spec.position[1];
       const dz = p.z - spec.position[2];
-      const within = Math.hypot(dx, dz) < DROP_RADIUS;
+      const within = Math.hypot(dx, dy, dz) < DROP_RADIUS;
       if (within !== near) setNear(within);
       if (coin.current) {
         coin.current.rotation.y += delta * 2;

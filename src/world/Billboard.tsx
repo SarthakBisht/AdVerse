@@ -72,10 +72,10 @@ export function Billboard({ spec, startIndex }: { spec: BillboardSpec; startInde
 
   return (
     <group position={spec.position} rotation={[0, spec.rotationY, 0]}>
-      {/* support pole */}
-      <mesh position={[0, -spec.position[1] / 2 - 0.3, -0.2]}>
-        <cylinderGeometry args={[0.3, 0.4, spec.position[1] + BILLBOARD_H / 2, 12]} />
-        <meshStandardMaterial color="#16101f" metalness={0.8} roughness={0.4} />
+      {/* floating neon frame behind the screen */}
+      <mesh position={[0, 0, -0.18]}>
+        <boxGeometry args={[BILLBOARD_W + 0.7, BILLBOARD_H + 0.7, 0.3]} />
+        <meshStandardMaterial color="#0a0618" emissive="#7b2bff" emissiveIntensity={0.6} metalness={0.7} roughness={0.4} />
       </mesh>
 
       {/* drop highlight rim (pulses when a reward is charged here) */}

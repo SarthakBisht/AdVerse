@@ -27,7 +27,13 @@
       "Bash(git add *)",
       "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Initial commit: AdVerse MVP — neon cyberpunk ad-world *)",
       "Bash(git rm *)",
-      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Stop tracking tsc -b build artifacts; ignore them *)"
+      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Stop tracking tsc -b build artifacts; ignore them *)",
+      "PowerShell($g = Get-Command gh -ErrorAction SilentlyContinue; if \\($g\\) { \"gh: $\\($g.Source\\)\"; gh --version | Select-Object -First 1; gh auth status 2>&1 | Select-Object -First 4 } else { \"gh STILL not found on PATH — may need a new terminal session\" })",
+      "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" --version)",
+      "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" auth status 2>&1)",
+      "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" repo create AdVerse --public --source \"c:\\\\projects\\\\MVPs\\\\AdVerse\" --remote origin --push 2>&1)",
+      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Visual overhaul: flying-robot avatar + floating alien neon city *)",
+      "Bash(git push *)"
     ],
     "additionalDirectories": [
       "c:\\projects\\MVPs\\AdVerse\\.claude"

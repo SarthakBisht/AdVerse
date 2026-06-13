@@ -3,23 +3,42 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useKeyboard } from '../hooks/useKeyboard';
-import { PLAZA_HALF } from '../data/world';
+import { CITY_HALF, FLY_MIN, FLY_MAX } from '../data/world';
 import { useWorld } from '../state/store';
+import { Robot, type RobotEmote } from './RobotModel';
 
-const SPEED = 9;
-const CAM_OFFSET = new THREE.Vector3(0, 9, 13);
+const H_SPEED = 13;
+const V_SPEED = 9;
+const CAM_OFFSET = new THREE.Vector3(0, 4.5, 11);
+
+// emoji (HUD button) -> robot animation clip
+const EMOTE_MAP: Record<string, RobotEmote> = {
+  '👋': 'Wave',
+  '🎉': 'Dance',
+  '❤️': 'Yes',
+  '😎': 'ThumbsUp',
+  '🕶️': 'ThumbsUp',
+  '🔥': 'Jump',
+};
 
 export function Player({ movementEnabled }: { movementEnabled: React.MutableRefObject<boolean> }) {
-  const group = useRef<THREE.Group>(null!);
+  const root = useRef<THREE.Group>(null!);
+  const yaw = useRef<THREE.Group>(null!);
+  const tilt = useRef<THREE.Group>(null!);
   const keys = useKeyboard(movementEnabled);
   const { camera } = useThree();
   const playerPos = useWorld((s) => s.playerPos);
 
   const emote = useWorld((s) => s.emote);
+  const [moving, setMoving] = useState(false);
+  const [robotEmote, setRobotEmote] = useState<{ name: RobotEmote; ts: number } | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
 
+  // map store emote -> robot clip + floating emoji bubble
   useEffect(() => {
     if (!emote) return;
+    const name = EMOTE_MAP[emote.emoji] ?? 'Wave';
+    setRobotEmote({ name, ts: emote.ts });
     setBubble(emote.emoji);
     const t = setTimeout(() => setBubble(null), 2200);
     return () => clearTimeout(t);
@@ -30,49 +49,56 @@ export function Player({ movementEnabled }: { movementEnabled: React.MutableRefO
 
   useFrame((_, delta) => {
     const k = keys.current;
-    dir.current.set(
-      (k.right ? 1 : 0) - (k.left ? 1 : 0),
-      0,
-      (k.back ? 1 : 0) - (k.forward ? 1 : 0),
-    );
+    const hx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+    const hz = (k.back ? 1 : 0) - (k.forward ? 1 : 0);
+    const vy = (k.up ? 1 : 0) - (k.down ? 1 : 0);
+    dir.current.set(hx, 0, hz);
+    const isMoving = dir.current.lengthSq() > 0 || vy !== 0;
+    if (isMoving !== moving) setMoving(isMoving);
 
     if (dir.current.lengthSq() > 0) {
       dir.current.normalize();
-      playerPos.x = THREE.MathUtils.clamp(playerPos.x + dir.current.x * SPEED * delta, -PLAZA_HALF, PLAZA_HALF);
-      playerPos.z = THREE.MathUtils.clamp(playerPos.z + dir.current.z * SPEED * delta, -PLAZA_HALF, PLAZA_HALF);
-      // face movement direction
-      const targetAngle = Math.atan2(dir.current.x, dir.current.z);
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, targetAngle, 0.2);
+      playerPos.x = THREE.MathUtils.clamp(playerPos.x + dir.current.x * H_SPEED * delta, -CITY_HALF, CITY_HALF);
+      playerPos.z = THREE.MathUtils.clamp(playerPos.z + dir.current.z * H_SPEED * delta, -CITY_HALF, CITY_HALF);
+      const targetYaw = Math.atan2(dir.current.x, dir.current.z);
+      yaw.current.rotation.y = THREE.MathUtils.lerp(yaw.current.rotation.y, targetYaw, 0.18);
+    }
+    if (vy !== 0) {
+      playerPos.y = THREE.MathUtils.clamp(playerPos.y + vy * V_SPEED * delta, FLY_MIN, FLY_MAX);
     }
 
-    group.current.position.set(playerPos.x, 0, playerPos.z);
+    // gentle forward bank while flying + idle bob
+    const bob = Math.sin(performance.now() / 500) * 0.12;
+    root.current.position.set(playerPos.x, playerPos.y + bob, playerPos.z);
+    tilt.current.rotation.x = THREE.MathUtils.lerp(
+      tilt.current.rotation.x,
+      dir.current.lengthSq() > 0 ? 0.18 : 0,
+      0.1,
+    );
 
-    // smooth follow camera
-    camTarget.current.set(playerPos.x + CAM_OFFSET.x, CAM_OFFSET.y, playerPos.z + CAM_OFFSET.z);
+    // smooth chase camera
+    camTarget.current.set(playerPos.x + CAM_OFFSET.x, playerPos.y + CAM_OFFSET.y, playerPos.z + CAM_OFFSET.z);
     camera.position.lerp(camTarget.current, 0.08);
-    camera.lookAt(playerPos.x, 1.2, playerPos.z);
+    camera.lookAt(playerPos.x, playerPos.y + 1.2, playerPos.z);
   });
 
   return (
-    <group ref={group}>
-      {/* body */}
-      <mesh position={[0, 1.1, 0]} castShadow>
-        <capsuleGeometry args={[0.45, 1.1, 6, 14]} />
-        <meshStandardMaterial color="#1b1030" emissive="#19f0ff" emissiveIntensity={0.5} metalness={0.4} roughness={0.4} />
-      </mesh>
-      {/* head */}
-      <mesh position={[0, 2.15, 0]} castShadow>
-        <sphereGeometry args={[0.32, 18, 18]} />
-        <meshStandardMaterial color="#2a1545" emissive="#ff2bd1" emissiveIntensity={0.5} />
-      </mesh>
-      {/* visor */}
-      <mesh position={[0, 2.18, 0.26]}>
-        <boxGeometry args={[0.4, 0.12, 0.08]} />
-        <meshStandardMaterial color="#19f0ff" emissive="#19f0ff" emissiveIntensity={2} toneMapped={false} />
+    <group ref={root}>
+      {/* thruster glow under the robot */}
+      <pointLight position={[0, 0.3, 0]} color="#19f0ff" intensity={6} distance={9} />
+      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.9, 24]} />
+        <meshBasicMaterial color="#19f0ff" transparent opacity={0.35} toneMapped={false} />
       </mesh>
 
+      <group ref={yaw}>
+        <group ref={tilt}>
+          <Robot action={moving ? 'Running' : 'Idle'} emote={robotEmote} tint="#19f0ff" />
+        </group>
+      </group>
+
       {bubble && (
-        <Html position={[0, 3, 0]} center distanceFactor={12} zIndexRange={[10, 0]}>
+        <Html position={[0, 3.2, 0]} center distanceFactor={12} zIndexRange={[10, 0]}>
           <div className="rounded-full bg-black/70 px-3 py-1 text-2xl backdrop-blur">{bubble}</div>
         </Html>
       )}

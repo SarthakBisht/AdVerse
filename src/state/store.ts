@@ -36,7 +36,7 @@ type WorldState = {
 let msgId = 0;
 
 export const useWorld = create<WorldState>((set, get) => ({
-  playerPos: new THREE.Vector3(0, 0, 6),
+  playerPos: new THREE.Vector3(0, 6, 8),
 
   claimedCount: 0,
   coupons: [],
