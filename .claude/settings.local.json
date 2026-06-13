@@ -33,7 +33,8 @@
       "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" auth status 2>&1)",
       "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" repo create AdVerse --public --source \"c:\\\\projects\\\\MVPs\\\\AdVerse\" --remote origin --push 2>&1)",
       "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Visual overhaul: flying-robot avatar + floating alien neon city *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(git -c user.name=trendnovayt -c user.email=trendnovayt@gmail.com commit -q -m 'Add orbit camera \\(drag to look\\), camera-relative flight, debug readout *)"
     ],
     "additionalDirectories": [
       "c:\\projects\\MVPs\\AdVerse\\.claude"

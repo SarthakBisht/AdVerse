@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { SpaceSky } from './SpaceSky';
 import { FloatingCity } from './FloatingCity';
+import { CameraRig } from './CameraRig';
 import { Player } from './Player';
 import { NPCs } from './NPC';
 import { Billboard } from './Billboard';
@@ -32,6 +33,7 @@ export function World({ movementEnabled }: { movementEnabled: React.MutableRefOb
       <NPCs />
       <Drops />
       <Player movementEnabled={movementEnabled} />
+      <CameraRig />
 
       <EffectComposer>
         <Bloom intensity={1.1} luminanceThreshold={0.2} luminanceSmoothing={0.9} mipmapBlur />

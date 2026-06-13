@@ -5,11 +5,11 @@ import * as THREE from 'three';
 import { useKeyboard } from '../hooks/useKeyboard';
 import { CITY_HALF, FLY_MIN, FLY_MAX } from '../data/world';
 import { useWorld } from '../state/store';
+import { debug } from '../state/debug';
 import { Robot, type RobotEmote } from './RobotModel';
 
 const H_SPEED = 13;
 const V_SPEED = 9;
-const CAM_OFFSET = new THREE.Vector3(0, 4.5, 11);
 
 // emoji (HUD button) -> robot animation clip
 const EMOTE_MAP: Record<string, RobotEmote> = {
@@ -34,7 +34,6 @@ export function Player({ movementEnabled }: { movementEnabled: React.MutableRefO
   const [robotEmote, setRobotEmote] = useState<{ name: RobotEmote; ts: number } | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
 
-  // map store emote -> robot clip + floating emoji bubble
   useEffect(() => {
     if (!emote) return;
     const name = EMOTE_MAP[emote.emoji] ?? 'Wave';
@@ -44,47 +43,56 @@ export function Player({ movementEnabled }: { movementEnabled: React.MutableRefO
     return () => clearTimeout(t);
   }, [emote]);
 
-  const dir = useRef(new THREE.Vector3());
-  const camTarget = useRef(new THREE.Vector3());
+  const fwd = useRef(new THREE.Vector3());
+  const right = useRef(new THREE.Vector3());
+  const move = useRef(new THREE.Vector3());
 
   useFrame((_, delta) => {
     const k = keys.current;
-    const hx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
-    const hz = (k.back ? 1 : 0) - (k.forward ? 1 : 0);
+
+    // camera-relative basis on the ground plane
+    fwd.current.set(playerPos.x - camera.position.x, 0, playerPos.z - camera.position.z);
+    if (fwd.current.lengthSq() < 1e-4) fwd.current.set(0, 0, -1);
+    fwd.current.normalize();
+    right.current.set(fwd.current.z, 0, -fwd.current.x);
+
+    const f = (k.forward ? 1 : 0) - (k.back ? 1 : 0);
+    const r = (k.right ? 1 : 0) - (k.left ? 1 : 0);
     const vy = (k.up ? 1 : 0) - (k.down ? 1 : 0);
-    dir.current.set(hx, 0, hz);
-    const isMoving = dir.current.lengthSq() > 0 || vy !== 0;
+
+    move.current.set(0, 0, 0).addScaledVector(fwd.current, f).addScaledVector(right.current, r);
+    const horizontal = move.current.lengthSq() > 0;
+    const isMoving = horizontal || vy !== 0;
     if (isMoving !== moving) setMoving(isMoving);
 
-    if (dir.current.lengthSq() > 0) {
-      dir.current.normalize();
-      playerPos.x = THREE.MathUtils.clamp(playerPos.x + dir.current.x * H_SPEED * delta, -CITY_HALF, CITY_HALF);
-      playerPos.z = THREE.MathUtils.clamp(playerPos.z + dir.current.z * H_SPEED * delta, -CITY_HALF, CITY_HALF);
-      const targetYaw = Math.atan2(dir.current.x, dir.current.z);
+    if (horizontal) {
+      move.current.normalize();
+      playerPos.x = THREE.MathUtils.clamp(playerPos.x + move.current.x * H_SPEED * delta, -CITY_HALF, CITY_HALF);
+      playerPos.z = THREE.MathUtils.clamp(playerPos.z + move.current.z * H_SPEED * delta, -CITY_HALF, CITY_HALF);
+      const targetYaw = Math.atan2(move.current.x, move.current.z);
       yaw.current.rotation.y = THREE.MathUtils.lerp(yaw.current.rotation.y, targetYaw, 0.18);
     }
     if (vy !== 0) {
       playerPos.y = THREE.MathUtils.clamp(playerPos.y + vy * V_SPEED * delta, FLY_MIN, FLY_MAX);
     }
 
-    // gentle forward bank while flying + idle bob
     const bob = Math.sin(performance.now() / 500) * 0.12;
     root.current.position.set(playerPos.x, playerPos.y + bob, playerPos.z);
-    tilt.current.rotation.x = THREE.MathUtils.lerp(
-      tilt.current.rotation.x,
-      dir.current.lengthSq() > 0 ? 0.18 : 0,
-      0.1,
-    );
+    tilt.current.rotation.x = THREE.MathUtils.lerp(tilt.current.rotation.x, horizontal ? 0.18 : 0, 0.1);
 
-    // smooth chase camera
-    camTarget.current.set(playerPos.x + CAM_OFFSET.x, playerPos.y + CAM_OFFSET.y, playerPos.z + CAM_OFFSET.z);
-    camera.position.lerp(camTarget.current, 0.08);
-    camera.lookAt(playerPos.x, playerPos.y + 1.2, playerPos.z);
+    // live debug snapshot
+    debug.keys =
+      `${k.forward ? 'W' : ''}${k.left ? 'A' : ''}${k.back ? 'S' : ''}${k.right ? 'D' : ''}` +
+      `${k.up ? '⤒' : ''}${k.down ? '⤓' : ''}` || '';
+    debug.enabled = movementEnabled.current;
+    debug.x = playerPos.x;
+    debug.y = playerPos.y;
+    debug.z = playerPos.z;
+    debug.frames++;
   });
 
   return (
     <group ref={root}>
-      {/* thruster glow under the robot */}
       <pointLight position={[0, 0.3, 0]} color="#19f0ff" intensity={6} distance={9} />
       <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.9, 24]} />

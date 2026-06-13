@@ -44,7 +44,7 @@ export function useKeyboard(enabled: { current: boolean }) {
     };
     const onDown = (e: KeyboardEvent) => {
       if (!enabled.current) return;
-      if (e.code === 'Space') e.preventDefault(); // don't scroll the page
+      if (e.code in MAP) e.preventDefault(); // don't scroll/blur on game keys
       set(e.code, true);
     };
     const onUp = (e: KeyboardEvent) => set(e.code, false);

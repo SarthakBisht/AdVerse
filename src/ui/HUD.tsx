@@ -102,7 +102,7 @@ export function HUD({ movementEnabled }: { movementEnabled: React.MutableRefObje
           🏙️ Rent a billboard
         </button>
         <div className="rounded-lg bg-black/40 px-3 py-1.5 text-[11px] text-white/60 backdrop-blur">
-          <b className="text-white/80">WASD</b> fly · <b className="text-white/80">Space/Shift</b> up·down · <b className="text-white/80">E</b> claim
+          <b className="text-white/80">WASD</b> fly · <b className="text-white/80">Space/Shift</b> up·down · <b className="text-white/80">drag</b> look · <b className="text-white/80">E</b> claim
         </div>
       </div>
     </div>
