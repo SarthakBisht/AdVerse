@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "SacredSpace",
+    "slug": "sacred-space",
+    "version": "1.0.0",
+    "scheme": "sacredspace",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sacredspace.app"
+    },
+    "android": {
+      "package": "com.sacredspace.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#1a1a2e",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-haptics",
+      "expo-av",
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Allow SacredSpace to access motion sensors for the Qibla compass."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#ffffff"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
